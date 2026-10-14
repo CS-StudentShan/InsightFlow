@@ -20,18 +20,34 @@ supabase = create_client(
     os.getenv("SUPABASE_SERVICE_KEY")
 )
 
+def fetch_all(table, columns, page_size=1000):
+    """Supabase returns at most 1000 rows per request, so read every page."""
+    rows, start = [], 0
+    while True:
+        batch = (
+            supabase.table(table)
+            .select(columns)
+            .range(start, start + page_size - 1)
+            .execute()
+            .data
+        )
+        rows.extend(batch)
+        if len(batch) < page_size:
+            return rows
+        start += page_size
+
 @app.get("/")
 def root():
     return {"status": "ok", "message": "E-commerce Analytics API"}
 
 @app.get("/kpis")
 def get_kpis():
-    orders = supabase.table("orders").select("total_amount").execute()
-    customers = supabase.table("customers").select("customer_id").execute()
+    orders = fetch_all("orders", "total_amount")
+    customers = fetch_all("customers", "customer_id")
     
-    total_revenue = sum(o["total_amount"] for o in orders.data)
-    total_orders = len(orders.data)
-    total_customers = len(customers.data)
+    total_revenue = sum(o["total_amount"] for o in orders)
+    total_orders = len(orders)
+    total_customers = len(customers)
     avg_order_value = total_revenue / total_orders if total_orders > 0 else 0
 
     return {
@@ -43,11 +59,11 @@ def get_kpis():
 
 @app.get("/revenue-over-time")
 def get_revenue_over_time():
-    orders = supabase.table("orders").select("order_date, total_amount").execute()
+    orders = fetch_all("orders", "order_date, total_amount")
     
     from collections import defaultdict
     monthly = defaultdict(float)
-    for order in orders.data:
+    for order in orders:
         month = order["order_date"][:7]
         monthly[month] += order["total_amount"]
     
@@ -56,11 +72,11 @@ def get_revenue_over_time():
 
 @app.get("/top-products")
 def get_top_products():
-    items = supabase.table("order_items").select("description, quantity, total_price").execute()
+    items = fetch_all("order_items", "description, quantity, total_price")
     
     from collections import defaultdict
     products = defaultdict(lambda: {"units_sold": 0, "revenue": 0})
-    for item in items.data:
+    for item in items:
         desc = item["description"]
         products[desc]["units_sold"] += item["quantity"]
         products[desc]["revenue"] += item["total_price"]
@@ -74,11 +90,11 @@ def get_top_products():
 
 @app.get("/categories")
 def get_categories():
-    items = supabase.table("order_items").select("description, total_price").execute()
+    items = fetch_all("order_items", "description, total_price")
     
     from collections import defaultdict
     categories = defaultdict(float)
-    for item in items.data:
+    for item in items:
         words = item["description"].split()
         category = words[0] if words else "OTHER"
         categories[category] += item["total_price"]
