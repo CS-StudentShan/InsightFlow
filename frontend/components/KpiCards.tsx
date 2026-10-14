@@ -1,31 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
-
-interface KPIs {
+export interface KPIs {
   total_revenue: number;
   total_orders: number;
   total_customers: number;
   avg_order_value: number;
 }
 
-export default function KpiCards() {
-  const [kpis, setKpis] = useState<KPIs | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchData = () => {
-      fetch("https://insightflow-api-fh3o.onrender.com/kpis")
-        .then((res) => res.json())
-        .then((data) => {
-          setKpis(data);
-          setLoading(false);
-        });
-    };
-    fetchData();
-    const interval = setInterval(fetchData, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
+export default function KpiCards({ kpis, loading }: { kpis: KPIs | null; loading: boolean }) {
   const metrics = [
     { label: "Revenue", value: kpis ? `£${kpis.total_revenue.toLocaleString()}` : "—", rule: "#1F6F5C" },
     { label: "Orders", value: kpis ? kpis.total_orders.toLocaleString() : "—", rule: "#9B9484" },

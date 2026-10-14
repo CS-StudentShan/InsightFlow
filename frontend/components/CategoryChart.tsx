@@ -1,27 +1,14 @@
 "use client";
-import { useEffect, useState } from "react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
 const COLORS = ["#1F6F5C", "#C75D3A", "#9B9484", "#3D3A34", "#5DCAA5", "#D85A30", "#888780", "#26215C"];
 
-export default function CategoryChart() {
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
+export interface CategoryRow {
+  category: string;
+  revenue: number;
+}
 
-  useEffect(() => {
-    const fetchData = () => {
-      fetch("https://insightflow-api-fh3o.onrender.com/categories")
-        .then((res) => res.json())
-        .then((data) => {
-          setData(data);
-          setLoading(false);
-        });
-    };
-    fetchData();
-    const interval = setInterval(fetchData, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
+export default function CategoryChart({ data, loading }: { data: CategoryRow[]; loading: boolean }) {
   return (
     <div
       className="rounded-lg p-5"

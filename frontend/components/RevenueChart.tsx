@@ -1,25 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
-export default function RevenueChart() {
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
+export interface RevenueRow {
+  month: string;
+  revenue: number;
+}
 
-  useEffect(() => {
-    const fetchData = () => {
-      fetch("https://insightflow-api-fh3o.onrender.com/revenue-over-time")
-        .then((res) => res.json())
-        .then((data) => {
-          setData(data);
-          setLoading(false);
-        });
-    };
-    fetchData();
-    const interval = setInterval(fetchData, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
+export default function RevenueChart({ data, loading }: { data: RevenueRow[]; loading: boolean }) {
   return (
     <div className="rounded-lg p-5" style={{ background: "#fff", border: "1px solid #3D3A3414" }}>
       <h3 className="text-[15px] mb-4" style={{ fontFamily: "var(--font-display)", color: "#3D3A34" }}>

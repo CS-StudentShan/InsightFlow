@@ -1,30 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
-
-interface Product {
+export interface Product {
   description: string;
   units_sold: number;
   revenue: number;
 }
 
-export default function TopProductsTable() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchData = () => {
-      fetch("https://insightflow-api-fh3o.onrender.com/top-products")
-        .then((res) => res.json())
-        .then((data) => {
-          setProducts(data);
-          setLoading(false);
-        });
-    };
-    fetchData();
-    const interval = setInterval(fetchData, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
+export default function TopProductsTable({ products, loading }: { products: Product[]; loading: boolean }) {
   return (
     <div
       className="rounded-lg p-5"
